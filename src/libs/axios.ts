@@ -12,8 +12,10 @@ interface QueueItem {
   reject: (reason?: unknown) => void;
 }
 
+const API_URL = "https://trains-shedule-test-task-backend.vercel.app";
+
 const api = axios.create({
-  baseURL: "https://trains-shedule-test-task-backend.onrender.com",
+  baseURL: API_URL,
   headers: {
     "Content-Type": "application/json",
     Accept: "application/json",
@@ -76,12 +78,9 @@ api.interceptors.response.use(
           throw new Error("No refresh token available");
         }
 
-        const response = await axios.post(
-          "http://localhost:8080/auth/refresh",
-          {
-            refresh_token: refreshToken,
-          },
-        );
+        const response = await axios.post(`${API_URL}/auth/refresh`, {
+          refresh_token: refreshToken,
+        });
 
         if (response.data.statusCode === 200) {
           const newAccessToken = response.data.data.accessToken;
