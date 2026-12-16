@@ -12,7 +12,7 @@ interface QueueItem {
   reject: (reason?: unknown) => void;
 }
 
-const API_URL = "https://trains-shedule-test-task-backend.vercel.app";
+const API_URL = "https://train-schedule-nl-api.vercel.app";
 
 const api = axios.create({
   baseURL: API_URL,

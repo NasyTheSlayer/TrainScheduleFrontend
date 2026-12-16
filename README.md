@@ -13,7 +13,10 @@
 
 </div>
 
-Web application for viewing and managing train schedules, with a modern interface and advanced search capabilities.
+Web application for viewing and managing train schedules, with a modern interface search and sorting.
+
+- **Live demo:** https://train-schedule-nl.vercel.app
+- **Backend:** [NasyTheSlayer/TrainScheduleBackend](https://github.com/NasyTheSlayer/TrainScheduleBackend)
 
 ---
 
@@ -30,11 +33,11 @@ Web application for viewing and managing train schedules, with a modern interfac
       </ul>
     </td>
     <td width="50%">
-      <h3>🔍 Advanced Search</h3>
+      <h3>🔍 Search</h3>
       <ul>
-        <li>Filtering by route and date</li>
-        <li>Sorting by various parameters</li>
-        <li>Autocomplete and suggestions</li>
+        <li>Search by train number, departure and destination</li>
+        <li>Sorting by table columns</li>
+        <li>Server-side pagination</li>
       </ul>
     </td>
   </tr>
@@ -43,16 +46,16 @@ Web application for viewing and managing train schedules, with a modern interfac
       <h3>📋 Schedule Management</h3>
       <ul>
         <li>View, add, edit schedules</li>
-        <li>Optimistic UI updates</li>
-        <li>Delete entries with confirmation</li>
+        <li>Automatic list refresh after every change</li>
+        <li>Delete entries</li>
       </ul>
     </td>
     <td width="50%">
       <h3>🎨 Modern Interface</h3>
       <ul>
-        <li>Responsive design for different devices</li>
+        <li>Chakra UI components</li>
         <li>Animations and transitions</li>
-        <li>Dark/light theme</li>
+        <li>Toast notifications for results and errors</li>
       </ul>
     </td>
   </tr>
@@ -62,15 +65,15 @@ Web application for viewing and managing train schedules, with a modern interfac
       <ul>
         <li>Strict TypeScript typing</li>
         <li>Configured ESLint and Prettier</li>
-        <li>Optimized Fast Refresh</li>
+        <li>Shared types for API responses</li>
       </ul>
     </td>
     <td width="50%">
       <h3>🔄 CI/CD</h3>
       <ul>
-        <li>Automated testing</li>
-        <li>Code quality checks</li>
-        <li>Automatic deployment</li>
+        <li>ESLint on every push and pull request</li>
+        <li>Production build check</li>
+        <li>Automatic deployment to Vercel</li>
       </ul>
     </td>
   </tr>
@@ -83,7 +86,7 @@ Web application for viewing and managing train schedules, with a modern interfac
 
 - **Next.js** - React framework with App Router
 - **TypeScript** - Typed programming language
-- **Chakra UI** - Component library with theme support
+- **Chakra UI** - Component library
 - **React Query** - Server state management and caching
 - **Axios** - HTTP client for API requests
 - **Framer Motion** - Library for smooth animations
@@ -100,8 +103,6 @@ Web application for viewing and managing train schedules, with a modern interfac
 - **Prettier** - Code formatting
 - **TypeScript** - Strict typing
 - **GitHub Actions** - CI/CD automation
-- **Husky** - Git hooks for code quality control (not implemented yet)
-- **lint-staged** - Pre-commit checks for changes (not implemented yet)
 
 </details>
 
@@ -141,7 +142,7 @@ src/
 │   │   ├── TrainSheduleTable/ # Main schedule table
 │   │   │   ├── components/    # Table subcomponents
 │   │   │   ├── constants/     # Constants and configuration
-│   │   │   └── interfaces/    # Component types
+│   │   │   └── inerfaces/     # Component types
 │   │   │
 │   │   ├── TrainSheduleModal/ # Train modal window
 │   │   │   ├── components/    # Modal subcomponents
@@ -189,41 +190,35 @@ src/
 Forms use a combination of `React Hook Form` and `Zod` for validation:
 
 ```typescript
-// Example validation schema with Zod
-const trainScheduleSchema = z.object({
-  trainNumber: z.string().min(3, "Train number must have at least 3 characters"),
-  departure: z.date(),
-  arrival: z.date(),
-  origin: z.string().min(2, "Enter a valid departure station"),
-  destination: z.string().min(2, "Enter a valid arrival station"),
-  // Additional fields...
-}).refine(data => data.arrival > data.departure, {
-  message: "Arrival time must be later than departure time",
-  path: ["arrival"]
-});
+export const trainScheduleSchema = z
+  .object({
+    number: z.string().min(3).max(10),
+    carrier: z.string().min(1),
+    departure: z.string().min(1),
+    destination: z.string().min(1),
+    departureTime: z.string().min(1),
+    arrivalTime: z.string().min(1),
+  })
+  .refine((data) => data.departure !== data.destination, {
+    message: "Destination must be different from departure",
+    path: ["destination"],
+  });
 ```
 
 ### Performance Optimization
 
 - List virtualization for efficient rendering of large data sets
-- Caching and optimistic updates with React Query
+- Caching and query invalidation with React Query
 - Efficient state management using hooks and contexts
-- Code splitting and lazy loading for faster startup
+- Automatic per-route code splitting by Next.js
 
 ### Code Quality and Development Tools
 
 - **ESLint** with extended rules for TypeScript and React
 - **Prettier** for unified code formatting
 - **CI/CD pipeline** based on GitHub Actions:
-  - Automatic build and testing
+  - Automatic production build
   - Code checking with linters
-  - Automatic deployment to hosting
-
-### Responsive Design
-
-- Partially responsive interface using Chakra UI
-- Partially added mobile navigation and touch-optimized elements
-- Optimized images and animations
 
 ### Animations and Transitions
 
@@ -235,8 +230,8 @@ const trainScheduleSchema = z.object({
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/username/train-schedule-app.git
-   cd train-schedule-app
+   git clone https://github.com/NasyTheSlayer/TrainScheduleFrontend.git
+   cd TrainScheduleFrontend
    ```
 
 2. Install dependencies:
